@@ -246,6 +246,32 @@
       if (what !== "Nível") setTimeout(() => { out.value = exportTs(); }, 4000);
     }
   }
+  // Publish: open a prefilled GitHub issue; the repo's "Add level from
+  // scanner" workflow adds it to kanjiSets.ts and redeploys.
+  function repoUrl() {
+    const owner = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "lucaslafere";
+    const repo = location.hostname.endsWith(".github.io") ? location.pathname.split("/")[1] || "japanese-flashcard" : "japanese-flashcard";
+    return `https://github.com/${owner}/${repo}`;
+  }
+  async function publish() {
+    if (!state.cards.length) return toast("A lista está vazia.");
+    const cards = state.cards.map((c) => ({ kanji: c.kanji, romaji: c.romaji, translation: c.translation }));
+    const head = JSON.stringify({ ...state.set, cards: [] }).slice(0, -2); // drop "]}"
+    const json = `${head}\n${cards.map((c) => JSON.stringify(c)).join(",\n")}\n]}`;
+    const title = `[scanner] ${state.set.label} (${cards.length} card${cards.length === 1 ? "" : "s"})`;
+    const intro = "Nível enviado pelo scanner. Toque em Create para publicar.";
+    let body = `${intro}\n\n\`\`\`json\n${json}\n\`\`\`\n`;
+    let url = `${repoUrl()}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    if (url.length > 7000) {
+      // Too long for a link: copy it and let the user paste it.
+      try { await navigator.clipboard.writeText(body); } catch { return copy(body, "Nível"); }
+      body = "Cole aqui (o nível foi copiado). Depois toque em Create.";
+      url = `${repoUrl()}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      toast("Lista longa: copiei o nível. Cole no GitHub.");
+    }
+    window.open(url, "_blank", "noopener");
+  }
+  $("publish").addEventListener("click", publish);
   $("copyTs").addEventListener("click", () => copy(exportTs(), "Nível"));
   $("copyJson").addEventListener("click", () => copy(exportJson(), "JSON"));
 

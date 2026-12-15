@@ -109,7 +109,11 @@ ol#list{list-style:none;margin:0;padding:0}
     </div>
     <p class="hint">Formato igual ao de <code>src/data/kanjiSets.ts</code>. O número também precisa entrar no tipo <code>id</code> do KanjiSet.</p>
     <div class="row">
-      <button type="button" class="main" id="copyTs">Copiar nível (TS)</button>
+      <button type="button" class="main" id="publish">Publicar nível no site</button>
+    </div>
+    <p class="hint">Abre o GitHub com o nível pronto. Toque em <b>Create</b> (ou <b>Submit new issue</b>) e o site atualiza sozinho em alguns minutos. Precisa estar logado no GitHub.</p>
+    <div class="row">
+      <button type="button" id="copyTs">Copiar nível (TS)</button>
       <button type="button" id="copyJson">Copiar JSON</button>
     </div>
     <textarea id="out" readonly aria-label="Nível exportado"></textarea>

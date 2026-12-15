@@ -43,17 +43,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         // The camera scanner in public/scanner is its own page, not an app route.
         navigateFallbackDenylist: [/\/scanner\//],
-        // Its OCR engine is ~12 MB: cache it on first use instead of precaching.
-        globIgnores: ["scanner/vendor/**"],
         runtimeCaching: [
-          {
-            urlPattern: /\/scanner\/vendor\//,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "scanner-ocr-cache",
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: "CacheFirst",

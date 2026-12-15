@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scanner de flashcards</title>
-<meta name="claude:search" content="A phone page that photographs Japanese vocabulary flashcards, reads the kanji on the front and the kana reading and Portuguese translation on the back with on-device OCR, and builds a reviewed word list. It converts kana to romaji and exports the list as a new level for a kanji flashcard app. Teal and charcoal mobile layout with two photo tiles, editable fields and a card list. Also called a flashcard OCR scanner or card transcriber.">
+<meta name="claude:search" content="A phone page for turning Japanese vocabulary flashcards into a word list: scan the kanji on the front and the reading and Portuguese translation on the back with the phone's built-in text scanning, then review each card. It converts kana to romaji when needed and exports the list as a new level for a kanji flashcard app. Teal mobile layout with scan fields, editable romaji and translation, and a card list. Also called a flashcard transcriber.">
 <meta name="theme-color" content="#4a9b8e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -23,51 +23,41 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
 h2{font-size:20px;margin:0 0 10px;font-weight:800}
 .badge{background:var(--soft);color:var(--acc2);font-weight:700;border-radius:999px;padding:6px 12px;white-space:nowrap;font-size:14px}
-#engine{font-size:14px;color:var(--ink2);margin:0 0 12px;display:flex;gap:10px;align-items:center}
-#engine .bar{flex:1;height:6px;background:var(--bg2);border-radius:9px;overflow:hidden}
-#engine .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 section{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin-bottom:16px;box-shadow:0 8px 32px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.35))}
-.shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
-.shot{position:relative;border:2px dashed var(--acc);border-radius:16px;background:var(--soft);aspect-ratio:4/3;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;color:var(--acc2);font-weight:800;padding:8px}
-.shot.has{border-style:solid}
-.shot.has .big,.shot.has span,.shot.has small{display:none}
-.shot.has img{opacity:1}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
-.shot span{position:relative;font-size:17px;line-height:1.2}
-.shot small{position:relative;display:block;font-weight:600;font-size:13px;color:var(--ink2);margin-top:4px}
-.shot .big{font-family:var(--jp);font-size:34px;line-height:1;margin-bottom:6px}
-.shot.busy::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--acc);animation:scan 1s ease-in-out infinite alternate}
-@keyframes scan{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
-.rot{position:absolute;top:6px;right:6px;z-index:2;min-height:36px;min-width:36px;border-radius:10px;border:0;background:var(--card);color:var(--ink);font-weight:800;font-size:13px;padding:0 8px;display:none}
-.shot.has .rot{display:block}
-label{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin:10px 0 4px}
+.how{background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:6px}
+.how summary{font-weight:800;color:var(--acc2);cursor:pointer;min-height:28px}
+.how ol{margin:8px 0 2px;padding-left:20px}
+.how li{padding:3px 0;font-size:15px}
+label{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin:12px 0 4px}
 label em{font-style:normal;background:var(--warnsoft);color:var(--warn);border-radius:6px;padding:1px 7px;margin-left:6px;font-size:12px}
-input{width:100%;font:inherit;font-size:17px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
-input:focus{outline:2px solid var(--acc);outline-offset:1px}
-input.check{border-color:var(--warn);background:var(--warnsoft)}
-#kanji{font-family:var(--jp);font-size:30px;font-weight:700;text-align:center}
-#kana{font-family:var(--jp)}
-.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.check{border-color:var(--warn)!important;background:var(--warnsoft)!important}
+#kanji{font-family:var(--jp);font-size:34px;font-weight:700;text-align:center;min-height:72px;border:2px dashed var(--acc);background:var(--soft)}
+#back{min-height:100px;border:2px dashed var(--acc);background:var(--soft);resize:vertical}
+#kanji:not(:placeholder-shown),#back:not(:placeholder-shown){border-style:solid}
+#kanji::placeholder,#back::placeholder{font:600 15px "Nunito",system-ui,sans-serif;color:var(--acc2)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
 .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 button{font:inherit;font-weight:800;border-radius:14px;min-height:48px;padding:0 16px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
 button.main{background:var(--acc);border-color:var(--acc);color:#fff;flex:1}
 button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
-button:disabled{opacity:.5}
-ol{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-li:first-child{border-top:0}
-li .n{color:var(--muted);font-size:13px;font-weight:700;width:2.6em}
-li .k{font-family:var(--jp);font-weight:700;font-size:20px}
-li .r{color:var(--ink2);font-size:14px;overflow-wrap:anywhere}
-li .acts{display:flex;gap:6px}
-li button{min-height:40px;padding:0 10px;font-size:13px}
+ol#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#list li:first-child{border-top:0}
+#list .n{color:var(--muted);font-size:13px;font-weight:700;width:2.6em}
+#list .k{font-family:var(--jp);font-weight:700;font-size:20px}
+#list .r{color:var(--ink2);font-size:14px;overflow-wrap:anywhere}
+#list .acts{display:flex;gap:6px}
+#list button{min-height:40px;padding:0 10px;font-size:13px}
 .empty{color:var(--muted);margin:0}
-.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:8px}
-textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.2fr);gap:8px}
+#out{min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 .hidden{display:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -76,34 +66,27 @@ textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace
     <h1>Scanner de cards</h1>
     <span class="badge" id="badge">Nível 12 · 0 cards</span>
   </header>
-  <p id="engine"><span id="engineText">Preparando o leitor de texto…</span><span class="bar"><i id="engineBar"></i></span></p>
 
   <section aria-labelledby="curTitle">
     <h2 id="curTitle">Card atual <span id="curId" class="badge" style="font-size:12px"></span></h2>
-    <p class="hint" style="margin:-4px 0 12px">Segure o celular reto, com o card enchendo a foto e boa luz.</p>
-    <div class="shots">
-      <div class="shot" id="shotFront" role="button" tabindex="0" aria-label="Fotografar a frente do card">
-        <button class="rot" data-side="front" aria-label="Girar a foto da frente">Girar</button>
-        <span class="big">漢字</span><span>Frente</span><small>toque para fotografar</small>
-      </div>
-      <div class="shot" id="shotBack" role="button" tabindex="0" aria-label="Fotografar o verso do card">
-        <button class="rot" data-side="back" aria-label="Girar a foto do verso">Girar</button>
-        <span class="big">かな</span><span>Verso</span><small>kana + português</small>
-      </div>
-    </div>
-    <input type="file" accept="image/*" capture="environment" id="fileFront" class="hidden">
-    <input type="file" accept="image/*" capture="environment" id="fileBack" class="hidden">
-
+    <details class="how" id="how">
+      <summary>Como escanear com o iPhone</summary>
+      <ol>
+        <li>Toque no campo <b>Frente</b>. Se o teclado abrir, toque no campo de novo para ver o menu.</li>
+        <li>Escolha <b>Escanear Texto</b> (<b>Scan Text</b> em inglês). Em alguns iPhones fica dentro de <b>Preenchimento Automático</b>. O ícone é uma câmera com linhas.</li>
+        <li>Aponte para o kanji e toque em <b>Inserir</b>. Depois faça o mesmo no campo <b>Verso</b> com o verso do card.</li>
+      </ol>
+    </details>
     <form id="form" autocomplete="off">
-      <label for="kanji">Kanji (frente)</label>
-      <input id="kanji" lang="ja">
-      <label for="kana">Leitura em kana (verso) <span class="hint">· só para gerar o romaji</span></label>
-      <input id="kana" lang="ja">
-      <label for="romaji">Romaji</label>
-      <input id="romaji" autocapitalize="off" spellcheck="false">
-      <p class="hint" id="romajiHint">Gerado do kana. Confira espaços entre palavras e partículas (は como "wa").</p>
-      <label for="translation">Tradução (português)</label>
-      <input id="translation" lang="pt-BR">
+      <label for="kanji">Frente (kanji)</label>
+      <input id="kanji" lang="ja" placeholder="toque aqui e escaneie o kanji">
+      <label for="back">Verso</label>
+      <textarea id="back" rows="3" placeholder="toque aqui e escaneie o verso (romaji ou kana + português)" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="split">
+        <div><label for="romaji">Romaji</label><input id="romaji" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="translation">Português</label><input id="translation" lang="pt-BR"></div>
+      </div>
+      <p class="hint">A 1ª linha do verso vira o romaji e o resto vira a tradução. Se o verso tiver kana, ele é convertido para romaji.</p>
       <div class="row">
         <button type="button" id="clearBtn">Limpar</button>
         <button type="submit" class="main" id="addBtn">Adicionar à lista</button>
@@ -114,13 +97,13 @@ textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace
   <section aria-labelledby="listTitle">
     <h2 id="listTitle">Lista</h2>
     <ol id="list"></ol>
-    <p class="empty" id="empty">Nenhum card ainda. Fotografe a frente e o verso, confira e adicione.</p>
+    <p class="empty" id="empty">Nenhum card ainda. Escaneie a frente e o verso, confira e adicione.</p>
   </section>
 
   <section aria-labelledby="expTitle">
     <h2 id="expTitle">Exportar nível</h2>
     <div class="grid3">
-      <div><label for="setId">Número</label><input id="setId" value="12" inputmode="text"></div>
+      <div><label for="setId">Número</label><input id="setId" value="12"></div>
       <div><label for="setLabel">Nome</label><input id="setLabel" value="Nível 12"></div>
       <div><label for="setDiff">Dificuldade</label><input id="setDiff" value="Avançado"></div>
     </div>
@@ -135,7 +118,6 @@ textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="romaji.js"></script>
-<script src="vendor/tesseract.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

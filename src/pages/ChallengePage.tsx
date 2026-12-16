@@ -192,12 +192,10 @@ export function ChallengePage({
             </span>
             <h2>Sessão concluída!</h2>
             <p>
-              {session.firstTry} de {setCards.length} de primeira
-              {session.misses > 0 &&
-                ` · ${session.misses} ${session.misses === 1 ? "repetição" : "repetições"}`}
+              {session.correct} de {setCards.length} certos
             </p>
             <p className={styles.coin}>+1 🪙 moeda para o gachapon</p>
-            <Omikuji key={session.queue.length + session.firstTry} />
+            <Omikuji key={session.queue.length + session.correct} />
             <div className={styles.summaryActions}>
               <button
                 type='button'

@@ -18,53 +18,35 @@ export function shuffleCards<T>(cards: T[]): T[] {
 interface SessionState {
   queue: KanjiCard[];
   position: number;
-  /** Cards answered correctly the first time they were shown. */
-  firstTry: number;
-  /** Total "Ainda não sei"/wrong answers this session. */
+  /** Cards answered "Já sei"/correctly. */
+  correct: number;
+  /** Cards answered "Ainda não sei"/wrong. */
   misses: number;
-  missedIds: Set<string>;
 }
 
 function createSession(cards: KanjiCard[]): SessionState {
   return {
     queue: shuffleCards(cards),
     position: 0,
-    firstTry: 0,
+    correct: 0,
     misses: 0,
-    missedIds: new Set(),
   };
 }
 
-/**
- * A shuffled pass through the cards. A missed card is quietly re-inserted
- * 3–4 cards later, and keeps coming back until it is answered correctly.
- */
+/** One shuffled pass through the cards; each card is shown once. */
 export function useSessionQueue(cards: KanjiCard[]) {
   const [session, setSession] = useState(() => createSession(cards));
 
   const answer = useCallback((isCorrect: boolean) => {
     setSession((current) => {
-      const card = current.queue[current.position];
-      if (!card) {
+      if (!current.queue[current.position]) {
         return current;
       }
-
-      const queue = [...current.queue];
-      const missedIds = new Set(current.missedIds);
-      if (!isCorrect) {
-        const gap = 3 + Math.floor(Math.random() * 2);
-        const insertAt = Math.min(current.position + 1 + gap, queue.length);
-        queue.splice(insertAt, 0, card);
-        missedIds.add(card.id);
-      }
-
       return {
-        queue,
+        ...current,
         position: current.position + 1,
-        firstTry:
-          current.firstTry + (isCorrect && !current.missedIds.has(card.id) ? 1 : 0),
+        correct: current.correct + (isCorrect ? 1 : 0),
         misses: current.misses + (isCorrect ? 0 : 1),
-        missedIds,
       };
     });
   }, []);

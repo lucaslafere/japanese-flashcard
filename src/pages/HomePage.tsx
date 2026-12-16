@@ -37,6 +37,17 @@ export function HomePage({ theme, onToggleTheme }: HomePageProps) {
           </span>
           <span>Modo Dicionário</span>
         </Link>
+
+        <Link
+          to='/carimbos'
+          className={styles.secondaryButton}>
+          <span
+            className={styles.buttonIcon}
+            aria-hidden='true'>
+            印
+          </span>
+          <span>Passaporte</span>
+        </Link>
       </div>
     </Layout>
   );

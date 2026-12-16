@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { KanjiCard, StudyListResult } from "../data/kanjiSets";
+import { getMasteryLevel, type ProgressMap } from "../data/progress";
 import styles from "./KanjiGrid.module.css";
 
 interface KanjiGridProps {
@@ -8,6 +9,8 @@ interface KanjiGridProps {
   onSwipe?: (card: KanjiCard) => StudyListResult;
   onToggleStudyList?: (card: KanjiCard) => StudyListResult;
   studyCardIds?: Set<string>;
+  progress?: ProgressMap;
+  onDelete?: (card: KanjiCard) => void;
 }
 
 export function KanjiGrid({
@@ -16,6 +19,8 @@ export function KanjiGrid({
   onSwipe,
   onToggleStudyList,
   studyCardIds,
+  progress,
+  onDelete,
 }: KanjiGridProps) {
   const swipeThreshold = 80;
   const maxSwipeOffset = 120;
@@ -73,6 +78,7 @@ export function KanjiGrid({
         const isBookmarked =
           studyCardIds?.has(card.id) || cardFeedback === "added";
         const swipeAction = isBookmarked ? onToggleStudyList : onSwipe;
+        const mastery = getMasteryLevel(progress?.[card.id]);
 
         const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
           if (!event.isPrimary) {
@@ -164,7 +170,7 @@ export function KanjiGrid({
             className={styles.cardItem}>
             <button
               type='button'
-              className={`${styles.item} ${isFlipped ? styles.flipped : ""} ${isPreviewing ? styles.swiping : ""} ${isReady ? styles.ready : ""} ${isSuccess ? styles.success : ""}`}
+              className={`${styles.item} ${isFlipped ? styles.flipped : ""} ${isPreviewing ? styles.swiping : ""} ${isReady ? styles.ready : ""} ${isSuccess ? styles.success : ""} ${mastery === "mastered" ? styles.mastered : ""}`}
               style={{
                 transform: `translateX(${swipeOffset}px) rotate(${Math.max(-8, Math.min(8, swipeOffset / 15))}deg)`,
               }}
@@ -202,6 +208,12 @@ export function KanjiGrid({
                   : `Ver detalhes de ${card.kanji}`
               }
               aria-pressed={isFlipped}>
+              {mastery !== "new" && (
+                <span
+                  className={`${styles.masteryBadge} ${mastery === "mastered" ? styles.masteredBadge : ""}`}
+                  title={mastery === "mastered" ? "Dominado" : "Aprendendo"}
+                />
+              )}
               {isPreviewing && (
                 <span className={styles.swipeHint}>
                   {isSuccess
@@ -231,6 +243,20 @@ export function KanjiGrid({
                 </span>
               </span>
             </button>
+            {onDelete && (
+              <button
+                type='button'
+                className={styles.deleteButton}
+                onClick={() => {
+                  if (window.confirm(`Apagar ${card.kanji} de Minhas Palavras?`)) {
+                    onDelete(card);
+                  }
+                }}
+                aria-label={`Apagar ${card.kanji}`}
+                title='Apagar palavra'>
+                ×
+              </button>
+            )}
             {onSwipe && (
               <button
                 type='button'

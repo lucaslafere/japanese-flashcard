@@ -225,3 +225,42 @@
     transition-duration: 0.01ms;
   }
 }
+
+.item.mastered {
+  border: 2px solid #d4a017;
+  box-shadow:
+    0 0 0 2px rgba(212, 160, 23, 0.18),
+    var(--shadow);
+}
+
+.masteryBadge {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  z-index: 3;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #2e9d5b;
+  pointer-events: none;
+}
+
+.masteredBadge {
+  background: #d4a017;
+}
+
+.deleteButton {
+  position: absolute;
+  bottom: 0.3rem;
+  right: 0.2rem;
+  z-index: 4;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+}

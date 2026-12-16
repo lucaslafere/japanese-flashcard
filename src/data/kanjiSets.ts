@@ -9,7 +9,18 @@ export interface KanjiCard {
 export type StudyListResult = "added" | "removed" | "duplicate" | "error";
 
 export interface KanjiSet {
-  id: "A" | "B" | "C" | "8" | "10" | "11" | "12" | "study" | "all";
+  id:
+    | "A"
+    | "B"
+    | "C"
+    | "8"
+    | "10"
+    | "11"
+    | "12"
+    | "study"
+    | "all"
+    | "mixed"
+    | "custom";
   label: string;
   difficulty: string;
   cards: KanjiCard[];
@@ -2289,15 +2300,67 @@ export function getAllKanjiSet(): KanjiSet {
   return allKanjiSet;
 }
 
+export const mixedSetId = "mixed";
+export const customSetId = "custom";
+
+function dedupeCards(cards: KanjiCard[]): KanjiCard[] {
+  const seen = new Set<string>();
+  return cards.filter((card) => {
+    const key = `${card.kanji}|${card.romaji.toLowerCase()}`;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+export function getCustomSet(cards: KanjiCard[]): KanjiSet {
+  return {
+    id: "custom",
+    label: "Minhas Palavras",
+    difficulty: "Personalizada",
+    cards,
+  };
+}
+
+/** Every card from the sets that have at least one answered card. */
+export function getMixedSet(
+  isStarted: (cards: KanjiCard[]) => boolean,
+  customCards: KanjiCard[],
+): KanjiSet {
+  const startedSets = [...kanjiSets.map((set) => set.cards), customCards].filter(
+    (cards) => cards.length > 0 && isStarted(cards),
+  );
+  return {
+    id: "mixed",
+    label: "Revisão Mista",
+    difficulty: "Conjuntos já iniciados",
+    cards: dedupeCards(startedSets.flat()),
+  };
+}
+
+export interface SetSources {
+  studyCards: KanjiCard[];
+  customCards: KanjiCard[];
+  isStarted: (cards: KanjiCard[]) => boolean;
+}
+
 export function resolveSet(
   setId: string | undefined,
-  studyCards: KanjiCard[],
+  sources: SetSources,
 ): KanjiSet | undefined {
   if (setId === "study") {
-    return getStudySet(studyCards);
+    return getStudySet(sources.studyCards);
   }
   if (setId === allKanjiSetId) {
     return getAllKanjiSet();
+  }
+  if (setId === mixedSetId) {
+    return getMixedSet(sources.isStarted, sources.customCards);
+  }
+  if (setId === customSetId) {
+    return getCustomSet(sources.customCards);
   }
   return setId ? getSetById(setId) : undefined;
 }

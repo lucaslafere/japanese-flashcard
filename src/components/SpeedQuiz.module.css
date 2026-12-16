@@ -1,0 +1,149 @@
+.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 360px);
+}
+
+.comboRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.combo {
+  color: var(--text-muted);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.combo.active {
+  color: var(--accent);
+}
+
+.combo.milestone {
+  color: #e0682b;
+  animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.7) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.best {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.question {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 11rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+.promptKanji {
+  font-family: var(--font-jp);
+  font-size: min(5rem, calc((100cqw - 2rem) / var(--kanji-length)));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.promptText {
+  font-size: clamp(1.5rem, 7vw, 2.1rem);
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.reading {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.option {
+  min-height: 3.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    transform 0.1s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.option:active {
+  transform: scale(0.98);
+}
+
+.kanjiOption {
+  font-family: var(--font-jp);
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.correct {
+  border-color: #2e9d5b;
+  background: rgba(46, 157, 91, 0.18);
+}
+
+.wrong {
+  border-color: #d64545;
+  background: rgba(214, 69, 69, 0.15);
+}
+
+.dimmed {
+  opacity: 0.45;
+}
+
+.continue {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combo.milestone {
+    animation: none;
+  }
+}

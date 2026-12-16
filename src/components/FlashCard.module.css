@@ -8,7 +8,8 @@
 
 .cardArea {
   position: relative;
-  width: min(100%, 320px);
+  /* Keep the answer buttons below the card visible on short screens. */
+  width: min(100%, 320px, max(220px, calc((100dvh - 19rem) * 0.75)));
 }
 
 .card {
@@ -169,4 +170,17 @@
   .saveButton {
     transition-duration: 0.01ms;
   }
+}
+
+.prompt {
+  max-width: 100%;
+  font-size: clamp(1.75rem, 8vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.kanjiSmall {
+  font-size: min(4.5rem, calc((100cqw - 3rem) / var(--kanji-length)));
 }

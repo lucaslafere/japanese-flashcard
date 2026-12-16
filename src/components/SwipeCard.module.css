@@ -1,0 +1,39 @@
+.swipe {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.2s ease;
+}
+
+.dragging {
+  transition: none;
+}
+
+.stampLabel {
+  position: absolute;
+  top: 4.25rem;
+  z-index: 3;
+  padding: 0.35rem 0.8rem;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  background: var(--bg-card);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.know {
+  left: max(1.5rem, calc(50% - 140px));
+  color: #2e9d5b;
+  transform: rotate(-12deg);
+}
+
+.dontKnow {
+  right: max(1.5rem, calc(50% - 140px));
+  color: #d9822b;
+  transform: rotate(12deg);
+}

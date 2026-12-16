@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
+import type { AppData } from "../App";
 import { KanjiGrid } from "../components/KanjiGrid";
+import { QuickAddModal } from "../components/QuickAddModal";
 import { Layout } from "../components/Layout";
 import {
   resolveSet,
@@ -13,20 +15,40 @@ import styles from "./DictionaryPage.module.css";
 interface DictionaryPageProps {
   theme: Theme;
   onToggleTheme: () => void;
-  studyCards: KanjiCard[];
+  data: AppData;
   onAddToStudyList: (card: KanjiCard) => StudyListResult;
   onToggleStudyList: (card: KanjiCard) => StudyListResult;
+  onAddCustomCard: (
+    word: Pick<KanjiCard, "kanji" | "romaji" | "translation">,
+  ) => boolean;
+  onRemoveCustomCard: (card: KanjiCard) => void;
+}
+
+function toExportJson(cards: KanjiCard[]): string {
+  return JSON.stringify(
+    cards.map((card) => ({
+      romaji: card.romaji,
+      kanji: card.kanji,
+      traducao: card.translation,
+    })),
+    null,
+    2,
+  );
 }
 
 export function DictionaryPage({
   theme,
   onToggleTheme,
-  studyCards,
+  data,
   onAddToStudyList,
   onToggleStudyList,
+  onAddCustomCard,
+  onRemoveCustomCard,
 }: DictionaryPageProps) {
   const { setId } = useParams<{ setId: string }>();
-  const set = resolveSet(setId, studyCards);
+  const { studyCards } = data;
+  const set = resolveSet(setId, data.sources);
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [notice, setNotice] = useState<{
@@ -83,6 +105,24 @@ export function DictionaryPage({
     setNotice(messages[result]);
     window.setTimeout(() => setNotice(null), 2400);
     return result;
+  };
+
+  const showNotice = (
+    message: string,
+    kind: "success" | "info" | "error" = "success",
+  ) => {
+    setNotice({ message, kind });
+    window.setTimeout(() => setNotice(null), 2400);
+  };
+
+  const copyCustomWords = async () => {
+    const json = toExportJson(data.customCards);
+    try {
+      await navigator.clipboard.writeText(json);
+      showNotice("JSON copiado! Agora é só colar na mensagem.");
+    } catch {
+      showNotice("Não foi possível copiar o JSON.", "error");
+    }
   };
 
   useEffect(() => {
@@ -169,14 +209,53 @@ export function DictionaryPage({
         )
       }>
       <div className={styles.scrollArea}>
+        {set.id === "custom" && (
+          <div className={styles.customToolbar}>
+            <p>
+              Palavras salvas só neste aparelho. Toque em + para adicionar.
+            </p>
+            {data.customCards.length > 0 && (
+              <button
+                type='button'
+                className={styles.copyButton}
+                onClick={copyCustomWords}>
+                Copiar JSON ({data.customCards.length})
+              </button>
+            )}
+          </div>
+        )}
         <KanjiGrid
           cards={filteredCards}
           columns={2}
           onSwipe={handleAddToStudyList}
           onToggleStudyList={handleToggleStudyList}
           studyCardIds={new Set(studyCards.map((card) => card.id))}
+          progress={data.progress}
+          onDelete={set.id === "custom" ? onRemoveCustomCard : undefined}
         />
       </div>
+      <button
+        type='button'
+        className={styles.addFab}
+        onClick={() => setIsAddOpen(true)}
+        aria-label='Adicionar palavra em Minhas Palavras'
+        title='Adicionar palavra'>
+        +
+      </button>
+      {isAddOpen && (
+        <QuickAddModal
+          onClose={() => setIsAddOpen(false)}
+          onSave={(word) => {
+            const saved = onAddCustomCard(word);
+            if (saved) {
+              showNotice(`${word.kanji} salvo em Minhas Palavras.`);
+            } else {
+              showNotice("Não foi possível salvar a palavra.", "error");
+            }
+            return saved;
+          }}
+        />
+      )}
       {notice && (
         <p
           className={`${styles.notice} ${styles[notice.kind]}`}

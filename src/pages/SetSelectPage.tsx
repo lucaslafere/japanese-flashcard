@@ -1,13 +1,23 @@
+import type { CSSProperties } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import type { AppData } from "../App";
 import { Layout } from "../components/Layout";
-import { getAllKanjiSet, kanjiSets } from "../data/kanjiSets";
+import {
+  getAllKanjiSet,
+  getCustomSet,
+  getMixedSet,
+  getStudySet,
+  kanjiSets,
+  type KanjiSet,
+} from "../data/kanjiSets";
+import { countMastered } from "../data/progress";
 import type { Theme } from "../hooks/useTheme";
 import styles from "./SetSelectPage.module.css";
 
 interface SetSelectPageProps {
   theme: Theme;
   onToggleTheme: () => void;
-  studyCardCount: number;
+  data: AppData;
 }
 
 const modeLabels = {
@@ -24,7 +34,7 @@ function isValidMode(mode: string | undefined): mode is AppMode {
 export function SetSelectPage({
   theme,
   onToggleTheme,
-  studyCardCount,
+  data,
 }: SetSelectPageProps) {
   const { mode } = useParams<{ mode: string }>();
 
@@ -39,6 +49,14 @@ export function SetSelectPage({
 
   const modeLabel = modeLabels[mode];
   const basePath = mode === "desafio" ? "/desafio" : "/dicionario";
+  const mixedSet = getMixedSet(data.sources.isStarted, data.customCards);
+  const sets: KanjiSet[] = [
+    ...(mixedSet.cards.length > 0 ? [mixedSet] : []),
+    getAllKanjiSet(),
+    ...kanjiSets,
+    getStudySet(data.studyCards),
+    getCustomSet(data.customCards),
+  ];
 
   return (
     <Layout
@@ -49,26 +67,48 @@ export function SetSelectPage({
       theme={theme}
       onToggleTheme={onToggleTheme}>
       <div className={styles.list}>
-        {[
-          getAllKanjiSet(),
-          ...kanjiSets,
-          {
-            id: "study" as const,
-            label: "Lista de Estudo",
-            difficulty: "Personalizada",
-            cards: Array.from({ length: studyCardCount }),
-          },
-        ].map((set) => (
-          <Link
-            key={set.id}
-            to={`${basePath}/${set.id}`}
-            className={styles.setButton}>
-            <span className={styles.setLabel}>{set.label}</span>
-            <span className={styles.setMeta}>
-              {set.difficulty} · {set.cards.length} kanjis
-            </span>
-          </Link>
-        ))}
+        {sets.map((set) => {
+          const total = set.cards.length;
+          const mastered = countMastered(set.cards, data.progress);
+          const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+          const isStamped = Boolean(data.stamps[set.id]);
+          return (
+            <Link
+              key={set.id}
+              to={`${basePath}/${set.id}`}
+              className={`${styles.setButton} ${set.id === "mixed" ? styles.highlight : ""}`}>
+              <span className={styles.setLabel}>
+                {set.label}
+                {isStamped && (
+                  <span
+                    className={styles.stamp}
+                    title='Carimbo conquistado'>
+                    合格
+                  </span>
+                )}
+              </span>
+              <span className={styles.setMeta}>
+                {set.difficulty} · {total} kanjis
+              </span>
+              {total > 0 && (
+                <span className={styles.progressRow}>
+                  <span
+                    className={styles.progressBar}
+                    style={{ "--progress": `${percent}%` } as CSSProperties}
+                    role='progressbar'
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`${set.label}: ${mastered} de ${total} dominados`}
+                  />
+                  <span className={styles.progressText}>
+                    {mastered}/{total} dominados
+                  </span>
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </div>
     </Layout>
   );

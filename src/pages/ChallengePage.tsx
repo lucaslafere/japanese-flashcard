@@ -1,21 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
+import type { AppData } from "../App";
 import { FlashCard } from "../components/FlashCard";
 import { Layout } from "../components/Layout";
+import { SpeedQuiz } from "../components/SpeedQuiz";
+import { SwipeCard, type SwipeDirection } from "../components/SwipeCard";
 import {
+  getAllKanjiSet,
   resolveSet,
   type KanjiCard,
   type StudyListResult,
 } from "../data/kanjiSets";
+import { readStorage, writeStorage, isPlainObject } from "../data/progress";
+import { useSessionQueue } from "../hooks/useSessionQueue";
 import type { Theme } from "../hooks/useTheme";
 import styles from "./ChallengePage.module.css";
 
 interface ChallengePageProps {
   theme: Theme;
   onToggleTheme: () => void;
-  studyCards: KanjiCard[];
+  data: AppData;
   onToggleStudyList: (card: KanjiCard) => StudyListResult;
+  onAnswer: (card: KanjiCard, isCorrect: boolean) => void;
 }
+
+type ChallengeMode = "cards" | "quiz";
+
+interface ChallengePrefs {
+  mode: ChallengeMode;
+  reverse: boolean;
+}
+
+const prefsStorageKey = "kanji-challenge-prefs";
+const defaultPrefs: ChallengePrefs = { mode: "cards", reverse: false };
 
 const noticeMessages = {
   added: { message: "Kanji salvo na lista de estudo.", kind: "success" },
@@ -24,82 +41,40 @@ const noticeMessages = {
   error: { message: "Não foi possível salvar a lista de estudo.", kind: "error" },
 } as const;
 
-function shuffleCards<T>(cards: T[]): T[] {
-  const shuffledCards = [...cards];
-
-  for (let index = shuffledCards.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [shuffledCards[index], shuffledCards[randomIndex]] = [
-      shuffledCards[randomIndex],
-      shuffledCards[index],
-    ];
-  }
-
-  return shuffledCards;
-}
-
 export function ChallengePage({
   theme,
   onToggleTheme,
-  studyCards,
+  data,
   onToggleStudyList,
+  onAnswer,
 }: ChallengePageProps) {
   const { setId } = useParams<{ setId: string }>();
-  const set = resolveSet(setId, studyCards);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [shuffleCount, setShuffleCount] = useState(0);
+  const set = resolveSet(setId, data.sources);
+  const [prefs, setPrefs] = useState<ChallengePrefs>(() => ({
+    ...defaultPrefs,
+    ...readStorage<Partial<ChallengePrefs>>(prefsStorageKey, {}, isPlainObject),
+  }));
+  const [pendingSwipe, setPendingSwipe] = useState<SwipeDirection | null>(null);
   const [notice, setNotice] = useState<{
     message: string;
     kind: "success" | "error";
   } | null>(null);
   const noticeTimeoutRef = useRef<number | undefined>(undefined);
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const setCardsRef = useRef<KanjiCard[]>([]);
-  setCardsRef.current = set?.cards ?? [];
 
-  // Shuffle once per visit (and when "Embaralhar" is pressed), so saving or
-  // removing a kanji from the study list does not reorder the deck mid-game.
-  const cards = useMemo(
-    () => shuffleCards(setCardsRef.current),
-    [setId, shuffleCount],
-  );
+  // Freeze the deck for this visit, so saving to the study list or answering
+  // (which can change the Revisão Mista contents) does not reshuffle mid-game.
+  const setCards = useMemo(() => set?.cards ?? [], [setId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const session = useSessionQueue(setCards);
   const studyCardIds = useMemo(
-    () => new Set(studyCards.map((card) => card.id)),
-    [studyCards],
+    () => new Set(data.studyCards.map((card) => card.id)),
+    [data.studyCards],
   );
 
   useEffect(() => () => window.clearTimeout(noticeTimeoutRef.current), []);
 
   useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) {
-      return;
-    }
-
-    const slides = Array.from(carousel.children);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleSlide = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (first, second) =>
-              second.intersectionRatio - first.intersectionRatio,
-          )[0];
-        const index =
-          visibleSlide?.target instanceof HTMLElement
-            ? Number(visibleSlide.target.dataset.slideIndex)
-            : Number.NaN;
-
-        if (Number.isInteger(index)) {
-          setCurrentIndex(index);
-        }
-      },
-      { root: carousel, threshold: 0.6 },
-    );
-
-    slides.forEach((slide) => observer.observe(slide));
-    return () => observer.disconnect();
-  }, [cards]);
+    writeStorage(prefsStorageKey, prefs);
+  }, [prefs]);
 
   if (!set) {
     return (
@@ -110,27 +85,7 @@ export function ChallengePage({
     );
   }
 
-  const goToCard = (index: number) => {
-    carouselRef.current?.children[index]?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "start",
-    });
-  };
-
-  const goPrevious = () => {
-    goToCard(currentIndex === 0 ? cards.length - 1 : currentIndex - 1);
-  };
-
-  const goNext = () => {
-    goToCard(currentIndex === cards.length - 1 ? 0 : currentIndex + 1);
-  };
-
-  const reshuffle = () => {
-    setShuffleCount((count) => count + 1);
-    setCurrentIndex(0);
-    carouselRef.current?.scrollTo({ left: 0, behavior: "auto" });
-  };
+  const current = session.current;
 
   const handleToggleSave = (card: KanjiCard) => {
     const result = onToggleStudyList(card);
@@ -139,58 +94,141 @@ export function ChallengePage({
     noticeTimeoutRef.current = window.setTimeout(() => setNotice(null), 2400);
   };
 
+  const handleAnswer = (isCorrect: boolean) => {
+    if (!current) {
+      return;
+    }
+    onAnswer(current, isCorrect);
+    setPendingSwipe(null);
+    session.answer(isCorrect);
+  };
+
+  const restart = () => {
+    setPendingSwipe(null);
+    session.restart(setCards);
+  };
+
+  const subtitle = session.isFinished
+    ? `${set.label} · concluído`
+    : `${set.label} · ${session.position + 1}/${session.queue.length}`;
+
   return (
     <Layout
       title='Modo Desafio'
-      subtitle={`${set.label} · ${currentIndex + 1}/${cards.length}`}
+      subtitle={subtitle}
       showBack
       backTo='/modo/desafio/conjunto'
       theme={theme}
       onToggleTheme={onToggleTheme}>
       <div className={styles.content}>
-        <div
-          ref={carouselRef}
-          className={styles.carousel}
-          aria-label='Cartões do desafio'>
-          {cards.map((card, index) => (
-            <div
-              key={`${shuffleCount}-${card.id}`}
-              className={styles.slide}
-              data-slide-index={index}>
-              <FlashCard
-                card={card}
-                isSaved={studyCardIds.has(card.id)}
-                onToggleSave={handleToggleSave}
-              />
-            </div>
-          ))}
+        <div className={styles.controls}>
+          <div
+            className={styles.segmented}
+            role='group'
+            aria-label='Tipo de desafio'>
+            <button
+              type='button'
+              className={prefs.mode === "cards" ? styles.selected : ""}
+              aria-pressed={prefs.mode === "cards"}
+              onClick={() => setPrefs((p) => ({ ...p, mode: "cards" }))}>
+              Cartões
+            </button>
+            <button
+              type='button'
+              className={prefs.mode === "quiz" ? styles.selected : ""}
+              aria-pressed={prefs.mode === "quiz"}
+              onClick={() => setPrefs((p) => ({ ...p, mode: "quiz" }))}>
+              Quiz rápido
+            </button>
+          </div>
+          <label className={styles.toggle}>
+            <input
+              type='checkbox'
+              checked={prefs.reverse}
+              onChange={(event) =>
+                setPrefs((p) => ({ ...p, reverse: event.target.checked }))
+              }
+            />
+            <span
+              className={styles.switch}
+              aria-hidden='true'
+            />
+            PT → Kanji
+          </label>
         </div>
 
-        <div className={styles.navigation}>
+        {setCards.length === 0 ? (
+          <p className={styles.empty}>Nenhum kanji neste conjunto ainda.</p>
+        ) : session.isFinished || !current ? (
+          <div className={styles.summary}>
+            <span
+              className={styles.summaryIcon}
+              aria-hidden='true'>
+              🎉
+            </span>
+            <h2>Sessão concluída!</h2>
+            <p>
+              {session.firstTry} de {setCards.length} de primeira
+              {session.misses > 0 &&
+                ` · ${session.misses} ${session.misses === 1 ? "repetição" : "repetições"}`}
+            </p>
+            <button
+              type='button'
+              className={styles.primaryButton}
+              onClick={restart}>
+              Jogar de novo
+            </button>
+          </div>
+        ) : prefs.mode === "quiz" ? (
+          <SpeedQuiz
+            card={current}
+            pool={setCards}
+            fallbackPool={getAllKanjiSet().cards}
+            reverse={prefs.reverse}
+            questionKey={session.position}
+            onAnswer={handleAnswer}
+          />
+        ) : (
+          <>
+            <SwipeCard
+              key={session.position}
+              pendingSwipe={pendingSwipe}
+              onSwipe={(direction) => handleAnswer(direction === "right")}>
+              <FlashCard
+                card={current}
+                reverse={prefs.reverse}
+                isSaved={studyCardIds.has(current.id)}
+                onToggleSave={handleToggleSave}
+                hint='Toque para girar · deslize para responder'
+              />
+            </SwipeCard>
+
+            <div className={styles.answerButtons}>
+              <button
+                type='button'
+                className={`${styles.answerButton} ${styles.dontKnow}`}
+                onClick={() => setPendingSwipe("left")}>
+                ← Ainda não sei
+              </button>
+              <button
+                type='button'
+                className={`${styles.answerButton} ${styles.know}`}
+                onClick={() => setPendingSwipe("right")}>
+                Já sei →
+              </button>
+            </div>
+          </>
+        )}
+
+        {!session.isFinished && setCards.length > 0 && (
           <button
             type='button'
             className={styles.navButton}
-            onClick={goPrevious}
-            aria-label='Cartão anterior'>
-            <span aria-hidden='true'>←</span>
-            Anterior
-          </button>
-          <button
-            type='button'
-            className={styles.navButton}
-            onClick={reshuffle}
-            aria-label='Embaralhar cartões'>
+            onClick={restart}
+            aria-label='Embaralhar e recomeçar'>
             Embaralhar
           </button>
-          <button
-            type='button'
-            className={styles.navButton}
-            onClick={goNext}
-            aria-label='Próximo cartão'>
-            Próximo
-            <span aria-hidden='true'>→</span>
-          </button>
-        </div>
+        )}
       </div>
       {notice && (
         <p

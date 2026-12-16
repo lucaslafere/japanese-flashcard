@@ -111,3 +111,62 @@
   color: var(--accent);
   font-size: 0.875rem;
 }
+
+.saveButton {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.saveButton:hover,
+.saveButton:focus-visible {
+  color: var(--accent-hover);
+  transform: scale(1.06);
+}
+
+.saveButton.saved {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.bookmarkIcon {
+  position: relative;
+  display: block;
+  width: 0.9rem;
+  height: 1.15rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+
+.bookmarkIcon::before {
+  position: absolute;
+  inset: 2px;
+  background: var(--bg-secondary);
+  content: "";
+  clip-path: inherit;
+}
+
+.bookmarkIcon.filled::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saveButton {
+    transition-duration: 0.01ms;
+  }
+}

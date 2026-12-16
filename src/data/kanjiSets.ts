@@ -9,7 +9,7 @@ export interface KanjiCard {
 export type StudyListResult = "added" | "removed" | "duplicate" | "error";
 
 export interface KanjiSet {
-  id: "A" | "B" | "C" | "8" | "10" | "11" | "12" | "study";
+  id: "A" | "B" | "C" | "8" | "10" | "11" | "12" | "study" | "all";
   label: string;
   difficulty: string;
   cards: KanjiCard[];
@@ -2260,4 +2260,44 @@ export function getStudySet(cards: KanjiCard[]): KanjiSet {
     difficulty: "Personalizada",
     cards,
   };
+}
+
+export const allKanjiSetId = "all";
+
+let allKanjiSet: KanjiSet | undefined;
+
+export function getAllKanjiSet(): KanjiSet {
+  if (!allKanjiSet) {
+    const seen = new Set<string>();
+    const cards: KanjiCard[] = [];
+    for (const set of kanjiSets) {
+      for (const card of set.cards) {
+        const key = `${card.kanji}|${card.romaji.toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          cards.push(card);
+        }
+      }
+    }
+    allKanjiSet = {
+      id: "all",
+      label: "Todos os Kanjis",
+      difficulty: "Todos os níveis",
+      cards,
+    };
+  }
+  return allKanjiSet;
+}
+
+export function resolveSet(
+  setId: string | undefined,
+  studyCards: KanjiCard[],
+): KanjiSet | undefined {
+  if (setId === "study") {
+    return getStudySet(studyCards);
+  }
+  if (setId === allKanjiSetId) {
+    return getAllKanjiSet();
+  }
+  return setId ? getSetById(setId) : undefined;
 }

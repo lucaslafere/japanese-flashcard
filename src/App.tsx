@@ -87,6 +87,7 @@ function App() {
               theme={theme}
               onToggleTheme={toggleTheme}
               studyCards={studyCards}
+              onToggleStudyList={toggleStudyList}
             />
           }
         />

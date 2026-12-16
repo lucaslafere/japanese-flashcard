@@ -3,8 +3,7 @@ import { Navigate, useParams } from "react-router-dom";
 import { KanjiGrid } from "../components/KanjiGrid";
 import { Layout } from "../components/Layout";
 import {
-  getSetById,
-  getStudySet,
+  resolveSet,
   type KanjiCard,
   type StudyListResult,
 } from "../data/kanjiSets";
@@ -27,12 +26,7 @@ export function DictionaryPage({
   onToggleStudyList,
 }: DictionaryPageProps) {
   const { setId } = useParams<{ setId: string }>();
-  const set =
-    setId === "study"
-      ? getStudySet(studyCards)
-      : setId
-        ? getSetById(setId)
-        : undefined;
+  const set = resolveSet(setId, studyCards);
   const [query, setQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [notice, setNotice] = useState<{

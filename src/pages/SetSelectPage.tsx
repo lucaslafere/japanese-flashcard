@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Layout } from "../components/Layout";
-import { kanjiSets } from "../data/kanjiSets";
+import { getAllKanjiSet, kanjiSets } from "../data/kanjiSets";
 import type { Theme } from "../hooks/useTheme";
 import styles from "./SetSelectPage.module.css";
 
@@ -50,6 +50,7 @@ export function SetSelectPage({
       onToggleTheme={onToggleTheme}>
       <div className={styles.list}>
         {[
+          getAllKanjiSet(),
           ...kanjiSets,
           {
             id: "study" as const,

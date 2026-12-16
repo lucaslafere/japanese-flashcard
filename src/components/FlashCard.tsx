@@ -4,9 +4,11 @@ import styles from "./FlashCard.module.css";
 
 interface FlashCardProps {
   card: KanjiCard;
+  isSaved?: boolean;
+  onToggleSave?: (card: KanjiCard) => void;
 }
 
-export function FlashCard({ card }: FlashCardProps) {
+export function FlashCard({ card, isSaved = false, onToggleSave }: FlashCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [audioMessage, setAudioMessage] = useState<string | null>(null);
 
@@ -30,6 +32,30 @@ export function FlashCard({ card }: FlashCardProps) {
           aria-label='Ouvir pronúncia'>
           ▶
         </button>
+
+        {onToggleSave && (
+          <button
+            type='button'
+            className={`${styles.saveButton} ${isSaved ? styles.saved : ""}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleSave(card);
+            }}
+            aria-label={
+              isSaved
+                ? `Remover ${card.kanji} da lista de estudo`
+                : `Salvar ${card.kanji} na lista de estudo`
+            }
+            aria-pressed={isSaved}
+            title={
+              isSaved ? "Remover da lista de estudo" : "Salvar na lista de estudo"
+            }>
+            <span
+              className={`${styles.bookmarkIcon} ${isSaved ? styles.filled : ""}`}
+              aria-hidden='true'
+            />
+          </button>
+        )}
 
         <button
           type='button'

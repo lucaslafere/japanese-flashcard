@@ -10,6 +10,9 @@ export const rewards: Record<string, string> = {
   A: "Conjunto A já era! 🌸 Primeiro bloquinho fechado.",
   B: "Conjunto B completo! ✨ Já tá pegando o jeito rapidinho.",
   C: "Conjunto C fechado! 🍡 Olha só você mandando bem nos kanjis.",
+  "10": "Nível 10 zerado! 🍵 Esse era o mais puxado — merece um docinho hoje.",
+  "11": "Nível 11 zerado! 🍵 Esse era o mais puxado — merece um docinho hoje.",
+  "12": "Nível 12 zerado! 🍵 Esse era o mais puxado — merece um docinho hoje.",
 };
 
 export const defaultReward = "Parabéns! Você dominou este nível inteiro.";

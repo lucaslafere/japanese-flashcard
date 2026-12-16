@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import type { AppData } from "../App";
 import { FlashCard } from "../components/FlashCard";
 import { Layout } from "../components/Layout";
+import { Omikuji } from "../components/Omikuji";
 import { SpeedQuiz } from "../components/SpeedQuiz";
 import { SwipeCard, type SwipeDirection } from "../components/SwipeCard";
 import {
@@ -22,6 +23,8 @@ interface ChallengePageProps {
   data: AppData;
   onToggleStudyList: (card: KanjiCard) => StudyListResult;
   onAnswer: (card: KanjiCard, isCorrect: boolean) => void;
+  onSessionComplete: () => void;
+  onSessionActiveChange: (isActive: boolean) => void;
 }
 
 type ChallengeMode = "cards" | "quiz";
@@ -47,6 +50,8 @@ export function ChallengePage({
   data,
   onToggleStudyList,
   onAnswer,
+  onSessionComplete,
+  onSessionActiveChange,
 }: ChallengePageProps) {
   const { setId } = useParams<{ setId: string }>();
   const set = resolveSet(setId, data.sources);
@@ -71,6 +76,25 @@ export function ChallengePage({
   );
 
   useEffect(() => () => window.clearTimeout(noticeTimeoutRef.current), []);
+
+  const isSessionActive = !session.isFinished && setCards.length > 0;
+  useEffect(() => {
+    onSessionActiveChange(isSessionActive);
+  }, [isSessionActive, onSessionActiveChange]);
+  useEffect(() => () => onSessionActiveChange(false), [onSessionActiveChange]);
+
+  // Award the session (coin + streak) once each time a session is finished.
+  const rewardedSessionRef = useRef<KanjiCard[] | null>(null);
+  useEffect(() => {
+    if (
+      session.isFinished &&
+      session.queue.length > 0 &&
+      rewardedSessionRef.current !== session.queue
+    ) {
+      rewardedSessionRef.current = session.queue;
+      onSessionComplete();
+    }
+  }, [session.isFinished, session.queue, onSessionComplete]);
 
   useEffect(() => {
     writeStorage(prefsStorageKey, prefs);
@@ -172,12 +196,21 @@ export function ChallengePage({
               {session.misses > 0 &&
                 ` · ${session.misses} ${session.misses === 1 ? "repetição" : "repetições"}`}
             </p>
-            <button
-              type='button'
-              className={styles.primaryButton}
-              onClick={restart}>
-              Jogar de novo
-            </button>
+            <p className={styles.coin}>+1 🪙 moeda para o gachapon</p>
+            <Omikuji key={session.queue.length + session.firstTry} />
+            <div className={styles.summaryActions}>
+              <button
+                type='button'
+                className={styles.primaryButton}
+                onClick={restart}>
+                Jogar de novo
+              </button>
+              <Link
+                to='/prateleira'
+                className={styles.secondaryLink}>
+                Girar gachapon
+              </Link>
+            </div>
           </div>
         ) : prefs.mode === "quiz" ? (
           <SpeedQuiz

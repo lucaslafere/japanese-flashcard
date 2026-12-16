@@ -1,0 +1,148 @@
+.mascot {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.body {
+  position: relative;
+  display: inline-block;
+  width: 4rem;
+  height: 4rem;
+}
+
+.dog {
+  font-size: 3.4rem;
+  line-height: 1;
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.celebrating .dog {
+  animation: hop 0.5s ease-in-out 4;
+}
+
+@keyframes hop {
+  50% {
+    transform: scaleX(-1) translateY(-14px);
+  }
+}
+
+.sleepy .dog {
+  filter: saturate(0.6) brightness(0.9);
+  transform: scaleX(-1) rotate(8deg);
+}
+
+.flower {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.1rem;
+  font-size: 1rem;
+}
+
+.crown {
+  position: absolute;
+  top: -0.55rem;
+  right: 0.55rem;
+  font-size: 1.2rem;
+  transform: rotate(12deg);
+}
+
+.beret {
+  position: absolute;
+  top: -0.05rem;
+  right: 0.35rem;
+  width: 1.5rem;
+  height: 0.7rem;
+  border-radius: 50% 50% 40% 40%;
+  background: #b0203a;
+  transform: rotate(14deg);
+}
+
+.beret::after {
+  position: absolute;
+  top: -0.25rem;
+  left: 0.65rem;
+  width: 0.2rem;
+  height: 0.3rem;
+  border-radius: 2px;
+  background: #b0203a;
+  content: "";
+}
+
+.glasses {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.25rem;
+  font-size: 1.05rem;
+}
+
+.zzz {
+  position: absolute;
+  top: -0.6rem;
+  left: -0.4rem;
+  font-size: 1.1rem;
+  animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.bubble {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: 12rem;
+  margin-bottom: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.confetti {
+  position: absolute;
+  inset: -2rem -1rem auto;
+  height: 6rem;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confetti 1.4s ease-out 2 both;
+}
+
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translateY(-10px) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(70px) rotate(300deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebrating .dog,
+  .zzz,
+  .confetti i {
+    animation: none;
+  }
+}

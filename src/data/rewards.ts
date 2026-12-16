@@ -20,3 +20,7 @@ export const defaultReward = "Parabéns! Você dominou este nível inteiro.";
 export function getReward(setId: string): string {
   return rewards[setId] ?? defaultReward;
 }
+
+/** Shown when she finishes 7 days in a row without using a freeze. */
+export const perfectWeekReward =
+  "7 dias seguidos — 完璧 (Kanpeki). Semana fechada sem congelamento.";

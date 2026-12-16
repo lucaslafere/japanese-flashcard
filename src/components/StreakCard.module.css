@@ -1,0 +1,143 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+.sakura {
+  border-color: #f2a5c0;
+  box-shadow:
+    0 0 0 3px rgba(242, 165, 192, 0.25),
+    var(--shadow);
+}
+
+.gold {
+  border-color: #e6c14d;
+  box-shadow:
+    0 0 0 3px rgba(230, 193, 77, 0.28),
+    var(--shadow);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flameBlock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.count {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.unit {
+  margin-left: 0.3rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.badges {
+  display: flex;
+  gap: 0.6rem;
+  font-weight: 800;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg-secondary);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.done .dot {
+  border-color: transparent;
+  background: #ff8a2a;
+}
+
+.sakura .done .dot {
+  background: #e8578a;
+}
+
+.gold .done .dot {
+  background: #d49a00;
+}
+
+.frozen .dot {
+  border-color: transparent;
+  background: #7cc3f0;
+}
+
+.today .dot {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+.today .label {
+  color: var(--text-primary);
+}
+
+.future .dot {
+  opacity: 0.5;
+}
+
+.goal,
+.repair,
+.note {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.goal {
+  color: var(--text-secondary);
+}
+
+.repair {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(214, 69, 69, 0.12);
+  color: #c23b3b;
+}
+
+.note {
+  color: #3a8fc7;
+}

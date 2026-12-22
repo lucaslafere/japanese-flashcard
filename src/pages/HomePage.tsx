@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { AppData } from "../App";
+import { Cow } from "../components/Cow";
 import { Layout } from "../components/Layout";
 import { Mascot } from "../components/Mascot";
 import { maxBlossoms, SakuraTree } from "../components/SakuraTree";
@@ -41,6 +42,9 @@ export function HomePage({ theme, onToggleTheme, data }: HomePageProps) {
             blossoms={blossoms}
             fullBloom={streakDays >= 7}
           />
+          <div className={styles.cow}>
+            <Cow />
+          </div>
           <div className={styles.mascot}>
             <Mascot
               bestStreak={data.streak.bestStreak}

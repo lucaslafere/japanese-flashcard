@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { AppData } from "../App";
 import { CharmIcon } from "../components/CharmIcon";
 import { Layout } from "../components/Layout";
-import { charms, drawCharm, type Charm } from "../data/gacha";
+import { charms, drawCharm, type Charm, type CharmCollection } from "../data/gacha";
 import { palettes, type PaletteId } from "../data/themes";
 import type { Theme } from "../hooks/useTheme";
 import styles from "./ShelfPage.module.css";
@@ -29,19 +29,26 @@ export function ShelfPage({
   onSpend,
 }: ShelfPageProps) {
   const [phase, setPhase] = useState<MachinePhase>("idle");
-  const [prize, setPrize] = useState<{ charm: Charm; shiny: boolean; isNew: boolean } | null>(null);
+  const [prize, setPrize] = useState<{
+    charm: Charm;
+    shiny: boolean;
+    ownedBefore: CharmCollection["owned"];
+  } | null>(null);
   const { coins, owned } = data.collection;
+  // The prize is saved as soon as the machine spins, so the shelf keeps showing
+  // the previous collection until the capsule is opened.
+  const isSealed = phase === "spinning" || phase === "capsule";
+  const shelfOwned = isSealed && prize ? prize.ownedBefore : owned;
 
   const spin = () => {
-    if (coins < 1 || phase === "spinning" || phase === "capsule") {
+    if (coins < 1 || isSealed) {
       return;
     }
     const result = drawCharm();
-    const isNew = !owned[result.charm.id];
     if (!onSpend(result.charm, result.shiny)) {
       return;
     }
-    setPrize({ ...result, isNew });
+    setPrize({ ...result, ownedBefore: owned });
     setPhase("spinning");
     window.setTimeout(() => setPhase("capsule"), 1100);
   };
@@ -105,7 +112,7 @@ export function ShelfPage({
               </strong>
               <span>
                 {prize.shiny ? "Brilhante! " : ""}
-                {prize.isNew ? "Novo na coleção!" : "Repetido"}
+                {prize.ownedBefore[prize.charm.id] ? "Repetido" : "Novo na coleção!"}
                 {prize.charm.rarity === "raro" ? " · Raro" : ""}
               </span>
             </div>
@@ -115,7 +122,7 @@ export function ShelfPage({
             type='button'
             className={styles.spinButton}
             onClick={spin}
-            disabled={coins < 1 || phase === "spinning" || phase === "capsule"}>
+            disabled={coins < 1 || isSealed}>
             Girar · 🪙 {coins}
           </button>
           {coins < 1 && phase === "idle" && (
@@ -125,11 +132,11 @@ export function ShelfPage({
 
         <section>
           <h2 className={styles.heading}>
-            Coleção · {Object.keys(owned).length}/{charms.length}
+            Coleção · {Object.keys(shelfOwned).length}/{charms.length}
           </h2>
           <ul className={styles.shelf}>
             {charms.map((charm) => {
-              const entry = owned[charm.id];
+              const entry = shelfOwned[charm.id];
               return (
                 <li
                   key={charm.id}

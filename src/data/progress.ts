@@ -48,6 +48,18 @@ export function countMastered(cards: KanjiCard[], progress: ProgressMap): number
   return cards.filter((card) => isMastered(progress[card.id])).length;
 }
 
+/** Percent of the way to mastering every card; reaches 100 only when all are mastered. */
+export function masteryPercent(cards: KanjiCard[], progress: ProgressMap): number {
+  if (cards.length === 0) {
+    return 0;
+  }
+  const points = cards.reduce(
+    (sum, card) => sum + Math.min(masteryThreshold, progress[card.id]?.score ?? 0),
+    0,
+  );
+  return Math.floor((points / (cards.length * masteryThreshold)) * 100);
+}
+
 export function hasStarted(cards: KanjiCard[], progress: ProgressMap): boolean {
   return cards.some((card) => {
     const entry = progress[card.id];

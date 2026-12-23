@@ -204,7 +204,27 @@ function App() {
     });
   };
   const progressRef = useRef(progress);
-  const stampsRef = useRef(stamps);
+
+  // Stamps follow from the saved progress rather than from the answer that
+  // completed a set, so a set already at 100% without its stamp still gets it.
+  // One at a time: the next one is awarded after the pop-up is closed.
+  useEffect(() => {
+    if (newStampSetId) {
+      return;
+    }
+    const completedSet = kanjiSets.find(
+      (set) =>
+        !stamps[set.id] &&
+        set.cards.length > 0 &&
+        countMastered(set.cards, progress) === set.cards.length,
+    );
+    if (completedSet) {
+      const nextStamps = { ...stamps, [completedSet.id]: new Date().toISOString() };
+      writeStorage(stampsStorageKey, nextStamps);
+      setStamps(nextStamps);
+      setNewStampSetId(completedSet.id);
+    }
+  }, [progress, stamps, newStampSetId]);
 
   useEffect(() => {
     writeStorage(studyListStorageKey, studyCards);
@@ -245,27 +265,6 @@ function App() {
     setProgress(nextProgress);
     writeStorage(progressStorageKey, nextProgress);
     logActivity({ cards: 1 });
-
-    if (!isCorrect) {
-      return;
-    }
-
-    const completedSet = kanjiSets.find(
-      (set) =>
-        !stampsRef.current[set.id] &&
-        set.cards.some((setCard) => setCard.id === card.id) &&
-        countMastered(set.cards, nextProgress) === set.cards.length,
-    );
-    if (completedSet) {
-      const nextStamps = {
-        ...stampsRef.current,
-        [completedSet.id]: new Date().toISOString(),
-      };
-      stampsRef.current = nextStamps;
-      setStamps(nextStamps);
-      writeStorage(stampsStorageKey, nextStamps);
-      setNewStampSetId(completedSet.id);
-    }
   }, [logActivity]);
 
   const addCustomCard = (

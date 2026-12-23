@@ -10,7 +10,7 @@ import {
   kanjiSets,
   type KanjiSet,
 } from "../data/kanjiSets";
-import { countMastered } from "../data/progress";
+import { countMastered, masteryPercent } from "../data/progress";
 import type { Theme } from "../hooks/useTheme";
 import styles from "./SetSelectPage.module.css";
 
@@ -70,7 +70,7 @@ export function SetSelectPage({
         {sets.map((set) => {
           const total = set.cards.length;
           const mastered = countMastered(set.cards, data.progress);
-          const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+          const percent = masteryPercent(set.cards, data.progress);
           const isStamped = Boolean(data.stamps[set.id]);
           return (
             <Link

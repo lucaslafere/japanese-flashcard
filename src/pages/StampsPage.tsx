@@ -2,7 +2,7 @@ import type { AppData } from "../App";
 import { Hanko } from "../components/Hanko";
 import { Layout } from "../components/Layout";
 import { kanjiSets } from "../data/kanjiSets";
-import { countMastered } from "../data/progress";
+import { countMastered, masteryPercent, masteryThreshold } from "../data/progress";
 import type { Theme } from "../hooks/useTheme";
 import styles from "./StampsPage.module.css";
 
@@ -22,7 +22,7 @@ export function StampsPage({ theme, onToggleTheme, data }: StampsPageProps) {
   return (
     <Layout
       title='Passaporte'
-      subtitle='Domine 100% de um conjunto para ganhar o carimbo'
+      subtitle={`Domine 100% de um conjunto para ganhar o carimbo · cada kanji é dominado com ${masteryThreshold} acertos`}
       showBack
       backTo='/'
       theme={theme}
@@ -41,7 +41,7 @@ export function StampsPage({ theme, onToggleTheme, data }: StampsPageProps) {
                 <span
                   className={styles.empty}
                   aria-hidden='true'>
-                  {Math.round((mastered / set.cards.length) * 100)}%
+                  {masteryPercent(set.cards, data.progress)}%
                 </span>
               )}
               <span className={styles.label}>{set.label}</span>

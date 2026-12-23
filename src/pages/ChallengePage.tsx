@@ -12,7 +12,14 @@ import {
   type KanjiCard,
   type StudyListResult,
 } from "../data/kanjiSets";
-import { readStorage, writeStorage, isPlainObject } from "../data/progress";
+import {
+  countMastered,
+  isPlainObject,
+  masteryPercent,
+  masteryThreshold,
+  readStorage,
+  writeStorage,
+} from "../data/progress";
 import { useSessionQueue } from "../hooks/useSessionQueue";
 import type { Theme } from "../hooks/useTheme";
 import styles from "./ChallengePage.module.css";
@@ -193,6 +200,16 @@ export function ChallengePage({
             <h2>Sessão concluída!</h2>
             <p>
               {session.correct} de {setCards.length} certos
+            </p>
+            <p>
+              <strong>
+                {countMastered(setCards, data.progress)}/{setCards.length} dominados ·{" "}
+                {masteryPercent(setCards, data.progress)}% do caminho
+              </strong>
+              <br />
+              <small>
+                Cada kanji é dominado com {masteryThreshold} acertos (um erro tira um).
+              </small>
             </p>
             <p className={styles.coin}>+1 🪙 moeda para o gachapon</p>
             <Omikuji key={session.queue.length + session.correct} />

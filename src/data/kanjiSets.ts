@@ -2273,28 +2273,22 @@ export function getStudySet(cards: KanjiCard[]): KanjiSet {
   };
 }
 
+/** Cards with the same key are copies of one word, however many sets list it. */
+export function cardKey(card: KanjiCard): string {
+  return `${card.kanji}|${card.romaji.toLowerCase()}`;
+}
+
 export const allKanjiSetId = "all";
 
 let allKanjiSet: KanjiSet | undefined;
 
 export function getAllKanjiSet(): KanjiSet {
   if (!allKanjiSet) {
-    const seen = new Set<string>();
-    const cards: KanjiCard[] = [];
-    for (const set of kanjiSets) {
-      for (const card of set.cards) {
-        const key = `${card.kanji}|${card.romaji.toLowerCase()}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          cards.push(card);
-        }
-      }
-    }
     allKanjiSet = {
       id: "all",
       label: "Todos os Kanjis",
       difficulty: "Todos os níveis",
-      cards,
+      cards: dedupeCards(kanjiSets.flatMap((set) => set.cards)),
     };
   }
   return allKanjiSet;
@@ -2306,7 +2300,7 @@ export const customSetId = "custom";
 function dedupeCards(cards: KanjiCard[]): KanjiCard[] {
   const seen = new Set<string>();
   return cards.filter((card) => {
-    const key = `${card.kanji}|${card.romaji.toLowerCase()}`;
+    const key = cardKey(card);
     if (seen.has(key)) {
       return false;
     }

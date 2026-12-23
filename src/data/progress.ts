@@ -1,17 +1,23 @@
-import type { KanjiCard } from "./kanjiSets";
+import { cardKey, type KanjiCard } from "./kanjiSets";
 
 /** How many net correct answers make a card "dominado". */
 export const masteryThreshold = 3;
 const maxScore = 5;
 
 export interface CardProgress {
-  /** Net score: +1 per "Já sei"/correct answer, -1 per miss (0..maxScore). */
+  /**
+   * Net score: +1 per "Já sei"/correct answer, -1 per miss (0..maxScore).
+   * Shared by every copy of the word; `correct` and `wrong` count only the
+   * answers given to this card.
+   */
   score: number;
   correct: number;
   wrong: number;
 }
 
 export type ProgressMap = Record<string, CardProgress>;
+
+const noProgress: CardProgress = { score: 0, correct: 0, wrong: 0 };
 
 export type MasteryLevel = "new" | "learning" | "mastered";
 
@@ -30,7 +36,7 @@ export function applyAnswer(
   progress: CardProgress | undefined,
   isCorrect: boolean,
 ): CardProgress {
-  const current = progress ?? { score: 0, correct: 0, wrong: 0 };
+  const current = progress ?? noProgress;
   return isCorrect
     ? {
         score: Math.min(maxScore, current.score + 1),
@@ -42,6 +48,47 @@ export function applyAnswer(
         correct: current.correct,
         wrong: current.wrong + 1,
       };
+}
+
+/**
+ * Raises every copy of a word to the best score among them. Never lowers a score,
+ * and returns `progress` itself when there is nothing to raise.
+ */
+export function shareScores(progress: ProgressMap, cards: KanjiCard[]): ProgressMap {
+  const best = new Map<string, number>();
+  for (const card of cards) {
+    const key = cardKey(card);
+    best.set(key, Math.max(best.get(key) ?? 0, progress[card.id]?.score ?? 0));
+  }
+  let shared = progress;
+  for (const card of cards) {
+    const score = best.get(cardKey(card)) ?? 0;
+    if (score > (progress[card.id]?.score ?? 0)) {
+      if (shared === progress) {
+        shared = { ...progress };
+      }
+      shared[card.id] = { ...(progress[card.id] ?? noProgress), score };
+    }
+  }
+  return shared;
+}
+
+/** Applies one answer to `card` and gives its new score to the copies in `cards`. */
+export function answerWord(
+  progress: ProgressMap,
+  card: KanjiCard,
+  cards: KanjiCard[],
+  isCorrect: boolean,
+): ProgressMap {
+  const key = cardKey(card);
+  const copies = cards.filter((other) => other.id !== card.id && cardKey(other) === key);
+  const shared = shareScores(progress, [card, ...copies]);
+  const answered = applyAnswer(shared[card.id], isCorrect);
+  const next = { ...shared, [card.id]: answered };
+  for (const copy of copies) {
+    next[copy.id] = { ...(shared[copy.id] ?? noProgress), score: answered.score };
+  }
+  return next;
 }
 
 export function countMastered(cards: KanjiCard[], progress: ProgressMap): number {

@@ -18,11 +18,12 @@ import {
   type StudyListResult,
 } from "./data/kanjiSets";
 import {
-  applyAnswer,
+  answerWord,
   countMastered,
   hasStarted,
   isPlainObject,
   readStorage,
+  shareScores,
   writeStorage,
   type ProgressMap,
 } from "./data/progress";
@@ -51,6 +52,7 @@ const customWordsStorageKey = "kanji-custom-words";
 const stampsStorageKey = "kanji-stamps";
 const streakStorageKey = "kanji-streak";
 const collectionStorageKey = "kanji-gacha";
+const builtInCards = kanjiSets.flatMap((set) => set.cards);
 
 function milestoneCelebrations(before: number, after: number): Celebration[] {
   const unlocked: Celebration[] = [];
@@ -113,12 +115,18 @@ function App() {
   const [studyCards, setStudyCards] = useState<KanjiCard[]>(() =>
     readStorage<KanjiCard[]>(studyListStorageKey, [], Array.isArray),
   );
-  const [progress, setProgress] = useState<ProgressMap>(() =>
-    readStorage<ProgressMap>(progressStorageKey, {}, isPlainObject),
-  );
   const [customCards, setCustomCards] = useState<KanjiCard[]>(() =>
     readStorage<KanjiCard[]>(customWordsStorageKey, [], Array.isArray),
   );
+  const [progress, setProgress] = useState<ProgressMap>(() => {
+    const saved = readStorage<ProgressMap>(progressStorageKey, {}, isPlainObject);
+    // Progress saved before copies of a word shared their score.
+    const shared = shareScores(saved, [...builtInCards, ...customCards]);
+    if (shared !== saved) {
+      writeStorage(progressStorageKey, shared);
+    }
+    return shared;
+  });
   const [stamps, setStamps] = useState<StampMap>(() =>
     readStorage<StampMap>(stampsStorageKey, {}, isPlainObject),
   );
@@ -256,16 +264,20 @@ function App() {
     return isSaved ? "removed" : "added";
   };
 
-  const recordAnswer = useCallback((card: KanjiCard, isCorrect: boolean) => {
-    const nextProgress = {
-      ...progressRef.current,
-      [card.id]: applyAnswer(progressRef.current[card.id], isCorrect),
-    };
-    progressRef.current = nextProgress;
-    setProgress(nextProgress);
-    writeStorage(progressStorageKey, nextProgress);
-    logActivity({ cards: 1 });
-  }, [logActivity]);
+  const saveProgress = useCallback((next: ProgressMap) => {
+    progressRef.current = next;
+    setProgress(next);
+    writeStorage(progressStorageKey, next);
+  }, []);
+
+  const recordAnswer = useCallback(
+    (card: KanjiCard, isCorrect: boolean) => {
+      const cards = [...builtInCards, ...customCards];
+      saveProgress(answerWord(progressRef.current, card, cards, isCorrect));
+      logActivity({ cards: 1 });
+    },
+    [customCards, saveProgress, logActivity],
+  );
 
   const addCustomCard = (
     word: Pick<KanjiCard, "kanji" | "romaji" | "translation">,
@@ -278,6 +290,8 @@ function App() {
       return false;
     }
     setCustomCards(nextCards);
+    // A new word that copies an existing one starts with its score.
+    saveProgress(shareScores(progressRef.current, [...builtInCards, ...nextCards]));
     return true;
   };
 
